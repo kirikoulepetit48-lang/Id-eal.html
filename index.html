@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>IdéaSite IA — Trouve ton idée de site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal-900:#052623;
+    --teal-800:#0a3d38;
+    --teal-700:#0f5850;
+    --coral:#ff7a59;
+    --coral-soft:#ffab8f;
+    --cream:#f2f7f5;
+    --dim:#a9c7c1;
+    --line:rgba(255,122,89,0.20);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--teal-900);color:var(--cream);font-family:'Inter',sans-serif;}
+  .wrap{max-width:520px;margin:0 auto;min-height:100vh;padding:22px 18px 60px;position:relative;}
+  .bg-glow{position:fixed;inset:0;background:
+    radial-gradient(550px 400px at 10% 0%, rgba(255,122,89,0.10), transparent 60%),
+    radial-gradient(500px 420px at 100% 30%, rgba(15,88,80,0.35), transparent 60%);
+    pointer-events:none;}
+  .wrap > *{position:relative;z-index:1;}
+
+  header{text-align:center;margin-bottom:24px;}
+  .brand{font-family:'Sora',sans-serif;font-weight:800;font-size:27px;}
+  .brand em{font-style:normal;color:var(--coral);}
+  .tagline{font-size:13px;color:var(--dim);margin-top:4px;}
+
+  .step{display:none;animation:fadein .35s ease;}
+  .step.active{display:block;}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--coral);font-weight:600;margin-bottom:8px;}
+  h2{font-family:'Sora',sans-serif;font-weight:700;font-size:21px;margin:0 0 18px;line-height:1.35;}
+
+  .choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .choice{
+    border:1px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;
+    background:rgba(255,255,255,0.03);cursor:pointer;transition:all .2s;
+  }
+  .choice .icon{font-size:22px;display:block;margin-bottom:6px;}
+  .choice .label{font-size:13px;font-weight:600;}
+  .choice.selected{border-color:var(--coral);background:rgba(255,122,89,0.10);}
+  .choice:active{transform:scale(0.97);}
+
+  .nav-row{display:flex;gap:10px;margin-top:24px;}
+  button{font-family:'Inter',sans-serif;font-weight:600;font-size:15px;border:none;border-radius:12px;padding:14px 18px;cursor:pointer;}
+  .btn-primary{flex:1;background:linear-gradient(135deg,var(--coral),var(--coral-soft));color:#3a1408;}
+  .btn-primary:disabled{opacity:0.4;}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--dim);}
+  .btn-ghost:active, .btn-primary:active{transform:scale(0.98);}
+
+  .result-card{border:1px solid var(--line);border-radius:18px;padding:20px;background:rgba(255,255,255,0.03);margin-bottom:16px;}
+  .result-tag{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:6px;}
+  .site-name{font-family:'Sora',sans-serif;font-weight:800;font-size:24px;color:var(--coral);margin-bottom:6px;line-height:1.2;}
+  .site-baseline{font-style:italic;color:var(--cream);font-size:15px;margin-bottom:14px;}
+  .site-desc{font-size:14px;color:var(--dim);line-height:1.6;margin-bottom:16px;}
+  .pages-title{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--coral);margin-bottom:8px;font-weight:600;}
+  .pages-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+  .page-chip{background:rgba(255,122,89,0.12);border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:12px;}
+  .palette-title{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--coral);margin-bottom:8px;font-weight:600;}
+  .palette-row{display:flex;gap:8px;}
+  .swatch{flex:1;height:34px;border-radius:8px;}
+
+  .btn-regen{width:100%;background:rgba(255,255,255,0.06);color:var(--cream);border:1px solid var(--line);margin-bottom:10px;}
+  .btn-order{width:100%;background:#25D366;color:#062b13;}
+  .btn-restart{width:100%;background:transparent;border:1px solid var(--line);color:var(--dim);margin-top:10px;}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="wrap">
+  <header>
+    <div class="brand">Idéa<em>Site</em> IA</div>
+    <div class="tagline">Trouve le concept parfait pour ton futur site</div>
+  </header>
+
+  <!-- STEP 1 : secteur -->
+  <div class="step active" data-step="1">
+    <div class="eyebrow">Étape 1 / 2</div>
+    <h2>Dans quel domaine veux-tu créer un site ?</h2>
+    <div class="choice-grid" id="sectorGrid">
+      <div class="choice" data-sector="ecommerce"><span class="icon">🛍️</span><span class="label">E-commerce</span></div>
+      <div class="choice" data-sector="restaurant"><span class="icon">🍽️</span><span class="label">Restaurant</span></div>
+      <div class="choice" data-sector="portfolio"><span class="icon">🎨</span><span class="label">Portfolio</span></div>
+      <div class="choice" data-sector="immobilier"><span class="icon">🏠</span><span class="label">Immobilier</span></div>
+      <div class="choice" data-sector="ong"><span class="icon">🤝</span><span class="label">ONG / Assoc.</span></div>
+      <div class="choice" data-sector="service"><span class="icon">🔧</span><span class="label">Service local</span></div>
+      <div class="choice" data-sector="blog"><span class="icon">✍️</span><span class="label">Blog</span></div>
+      <div class="choice" data-sector="app"><span class="icon">📱</span><span class="label">Application</span></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-primary" id="next1" disabled>Continuer</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 : ambiance -->
+  <div class="step" data-step="2">
+    <div class="eyebrow">Étape 2 / 2</div>
+    <h2>Quel style pour ton site ?</h2>
+    <div class="choice-grid" id="vibeGrid">
+      <div class="choice" data-vibe="moderne"><span class="icon">⚡</span><span class="label">Moderne</span></div>
+      <div class="choice" data-vibe="minimaliste"><span class="icon">🤍</span><span class="label">Minimaliste</span></div>
+      <div class="choice" data-vibe="colore"><span class="icon">🌈</span><span class="label">Coloré</span></div>
+      <div class="choice" data-vibe="pro"><span class="icon">💼</span><span class="label">Professionnel</span></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-ghost" id="back2">Retour</button>
+      <button class="btn-primary" id="next2" disabled>Générer mon idée</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 : résultat -->
+  <div class="step" data-step="3">
+    <div class="eyebrow">Ton concept</div>
+    <div class="result-card" id="resultCard"></div>
+    <button class="btn-regen" id="regenBtn">🔄 Voir une autre idée</button>
+    <button class="btn-order" id="orderBtn">✅ Commander ce site avec SiteGen</button>
+    <button class="btn-restart" id="restartBtn">Recommencer</button>
+  </div>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+const SECTORS = {
+  ecommerce:{
+    label:"E-commerce",
+    nameParts:[["Bou","Shop","Market","Vitrine"],["tik","line","zone","express","hub"]],
+    baselines:[
+      "Achetez malin, livré chez vous.",
+      "Votre boutique en ligne, ouverte 24h/24.",
+      "Le shopping simplifié, à portée de clic."
+    ],
+    desc:"Un site marchand pensé pour présenter vos produits, rassurer vos clients et faciliter la commande via WhatsApp ou Mobile Money.",
+    pages:["Accueil","Catalogue produits","Fiche produit","Panier / Commande","À propos","Contact"]
+  },
+  restaurant:{
+    label:"Restaurant",
+    nameParts:[["Le Bon","Chez","Saveurs","La Table"],["Goût","d'Ici","du Chef","Locale","Épicée"]],
+    baselines:[
+      "La saveur d'ici, servie avec passion.",
+      "Chaque plat raconte une histoire.",
+      "Réservez, savourez, revenez."
+    ],
+    desc:"Un site vitrine chaleureux pour présenter le menu, l'ambiance du lieu et permettre les réservations ou commandes à emporter.",
+    pages:["Accueil","Menu","Galerie photos","Réservation","À propos","Contact"]
+  },
+  portfolio:{
+    label:"Portfolio",
+    nameParts:[["Studio","Atelier","Portfolio","Créations"],["Visuel","Créatif","& Co","Design"]],
+    baselines:[
+      "Mon univers créatif, en un clic.",
+      "Chaque projet, une histoire à raconter.",
+      "Le portfolio qui parle pour vous."
+    ],
+    desc:"Un site épuré pour mettre en valeur vos réalisations, votre parcours et faciliter la prise de contact avec de futurs clients.",
+    pages:["Accueil","Projets","À propos","Compétences","Contact"]
+  },
+  immobilier:{
+    label:"Immobilier",
+    nameParts:[["Immo","Toit","Clé","Habitat"],["Plus","Direct","Prime","&Vous","Facile"]],
+    baselines:[
+      "Trouvez la maison qui vous ressemble.",
+      "Votre prochain chez-vous commence ici.",
+      "L'immobilier, en toute confiance."
+    ],
+    desc:"Un site pour présenter vos biens à vendre ou à louer, avec photos, description détaillée et prise de contact rapide.",
+    pages:["Accueil","Biens disponibles","Fiche bien","À propos de l'agence","Contact"]
+  },
+  ong:{
+    label:"ONG / Association",
+    nameParts:[["Espoir","Main","Solidarité","Avenir"],["Commune","Partagée","Ensemble","d'Or"]],
+    baselines:[
+      "Ensemble, changeons les choses.",
+      "Chaque geste compte, chaque don change une vie.",
+      "Une cause, une communauté."
+    ],
+    desc:"Un site pour présenter votre mission, vos actions sur le terrain et permettre aux visiteurs de soutenir ou contacter l'association.",
+    pages:["Accueil","Notre mission","Nos actions","Faire un don","Contact"]
+  },
+  service:{
+    label:"Service local",
+    nameParts:[["Expert","Pro","Rapide","Confiance"],["Service","Dépannage","Chez Vous","Local"]],
+    baselines:[
+      "Le service de confiance, près de chez vous.",
+      "Rapide, fiable, disponible.",
+      "Votre besoin, notre priorité."
+    ],
+    desc:"Un site simple qui présente vos services, vos tarifs et un moyen direct de vous contacter pour une intervention rapide.",
+    pages:["Accueil","Nos services","Tarifs","Avis clients","Contact"]
+  },
+  blog:{
+    label:"Blog",
+    nameParts:[["Le Carnet","Chroniques","Pensées","Le Journal"],["d'Idées","du Jour","Libres","& Réflexions"]],
+    baselines:[
+      "Des mots qui font réfléchir.",
+      "Un espace pour partager, chaque semaine.",
+      "L'actualité vue autrement."
+    ],
+    desc:"Un site de blog structuré pour publier régulièrement vos articles, organiser vos catégories et fidéliser vos lecteurs.",
+    pages:["Accueil","Articles","Catégories","À propos","Contact"]
+  },
+  app:{
+    label:"Application",
+    nameParts:[["App","Go","Vite","Smart"],["Connect","Now","Plus","Link"]],
+    baselines:[
+      "Tout, à portée de main.",
+      "Simplifiez votre quotidien.",
+      "L'appli qui change tout."
+    ],
+    desc:"Une page de présentation pour votre application : ses fonctionnalités clés, des captures d'écran et un lien de téléchargement.",
+    pages:["Accueil","Fonctionnalités","Captures d'écran","Témoignages","Téléchargement"]
+  }
+};
+
+const VIBES = {
+  moderne:{ label:"Moderne", adj:"épuré et dynamique", palettes:[["#0f5850","#ff7a59","#f2f7f5"],["#1a1a2e","#00d4ff","#f2f7f5"],["#101820","#ffb703","#f2f7f5"]] },
+  minimaliste:{ label:"Minimaliste", adj:"sobre et aéré", palettes:[["#ffffff","#111111","#c9c9c9"],["#f5f0e6","#2a2a2a","#a89f8c"],["#fafafa","#3d3d3d","#d6d6d6"]] },
+  colore:{ label:"Coloré", adj:"vibrant et joyeux", palettes:[["#ff6b6b","#ffd93d","#6bcbef"],["#f72585","#7209b7","#4cc9f0"],["#ff9f1c","#2ec4b6","#e71d36"]] },
+  pro:{ label:"Professionnel", adj:"élégant et rassurant", palettes:[["#0a3d38","#c9a04a","#f2f7f5"],["#1c2541","#5bc0be","#e0e1dd"],["#212529","#6c757d","#f8f9fa"]] }
+};
+
+let state = { sector:null, vibe:null };
+
+const steps = document.querySelectorAll(".step");
+function showStep(n){
+  steps.forEach(s => s.classList.toggle("active", parseInt(s.dataset.step)===n));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function wireGrid(gridId, dataAttr, nextBtnId, onPick){
+  const grid = document.getElementById(gridId);
+  const nextBtn = document.getElementById(nextBtnId);
+  grid.querySelectorAll(".choice").forEach(el=>{
+    el.addEventListener("click", ()=>{
+      grid.querySelectorAll(".choice").forEach(c=>c.classList.remove("selected"));
+      el.classList.add("selected");
+      onPick(el.dataset[dataAttr]);
+      nextBtn.disabled = false;
+    });
+  });
+}
+
+wireGrid("sectorGrid","sector","next1", v => state.sector = v);
+document.getElementById("next1").addEventListener("click", ()=> showStep(2));
+
+wireGrid("vibeGrid","vibe","next2", v => state.vibe = v);
+document.getElementById("back2").addEventListener("click", ()=> showStep(1));
+document.getElementById("next2").addEventListener("click", ()=>{
+  showStep(3);
+  generateIdea();
+});
+
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function generateIdea(){
+  const sector = SECTORS[state.sector];
+  const vibe = VIBES[state.vibe];
+
+  const namePart1 = pick(sector.nameParts[0]);
+  const namePart2 = pick(sector.nameParts[1]);
+  const siteName = namePart1 + namePart2;
+  const baseline = pick(sector.baselines);
+  const palette = pick(vibe.palettes);
+
+  const card = document.getElementById("resultCard");
+  card.innerHTML = `
+    <div class="result-tag">${sector.label} · style ${vibe.label.toLowerCase()}</div>
+    <div class="site-name">${siteName}</div>
+    <div class="site-baseline">"${baseline}"</div>
+    <div class="site-desc">${sector.desc} Design ${vibe.adj}, pensé pour convertir vos visiteurs en clients.</div>
+    <div class="pages-title">Structure de pages suggérée</div>
+    <div class="pages-list">${sector.pages.map(p=>`<span class="page-chip">${p}</span>`).join("")}</div>
+    <div class="palette-title">Palette de couleurs suggérée</div>
+    <div class="palette-row">
+      <div class="swatch" style="background:${palette[0]}"></div>
+      <div class="swatch" style="background:${palette[1]}"></div>
+      <div class="swatch" style="background:${palette[2]}"></div>
+    </div>
+  `;
+
+  document.getElementById("orderBtn").onclick = () => {
+    const msg = encodeURIComponent(
+      "Bonjour, j'ai trouvé mon idée de site avec IdéaSite IA et je veux le commander.\n" +
+      "Nom du site : " + siteName + "\n" +
+      "Secteur : " + sector.label + "\n" +
+      "Style : " + vibe.label
+    );
+    window.open("https://wa.me/243979312394?text=" + msg, "_blank");
+  };
+}
+
+document.getElementById("regenBtn").addEventListener("click", generateIdea);
+document.getElementById("restartBtn").addEventListener("click", ()=> window.location.reload());
+
+})();
+</script>
+</body>
+  </html>
+  
